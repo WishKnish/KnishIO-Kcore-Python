@@ -1,0 +1,10 @@
+# Test and lint dependencies; locked with hashes in requirements-dev.lock:
+#   uv pip compile --universal --generate-hashes --exclude-newer 2026-11-30 -o requirements-dev.lock requirements-dev.txt
+cffi>=2.1.1
+pytest==9.2.0
+ruff==0.17.5
+# Same versions as the Knish.IO Python SDK's lock.
+iniconfig==2.3.0
+packaging==26.3
+pluggy==1.6.0
+pycparser==3.0

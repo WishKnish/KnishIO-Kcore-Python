@@ -1,0 +1,8 @@
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+# Fetched by scripts/fetch_kcore.py; bundled into the wheel, never committed.
+knishio_kcore/_kcore/

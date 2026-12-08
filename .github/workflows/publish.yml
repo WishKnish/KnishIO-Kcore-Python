@@ -1,0 +1,124 @@
+# knishio-kcore publish: tag-driven PyPI publish through Trusted Publishing (OIDC).
+# Push a bare semver tag (e.g. `0.5.0`) -> version gate, ruff, pytest -> the sdist and the six
+# platform wheels (wheels.yml, each installed and tested on its platform) -> upload.
+#
+# Auth = PyPI Trusted Publishing (OIDC), no long-lived token. One-time maintainer setup:
+#   pypi.org -> the `knishio-kcore` project (or a pending publisher) -> Publishing -> add a GitHub
+#   Actions trusted publisher: owner `WishKnish`, repository `KnishIO-Kcore-Python`, workflow
+#   `publish.yml`, environment `release`.
+name: Publish
+
+on:
+  push:
+    tags:
+      - '[0-9]*'
+  # Dry run: the version gate, lint, tests and the wheel lanes, then stop; the publish job is
+  # guarded on `github.event_name == 'push'`.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version to dry-run the gate against, e.g. 0.5.0. Publishes NOTHING.'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify version + lint + test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Refuse to publish a tag the manifest does not itself claim (scripts/check-version.sh).
+      - name: Verify tag matches the declared version
+        # DISPATCH_TAG arrives via env, never interpolated into the shell text.
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "push" ]; then
+            EXPECTED="${GITHUB_REF#refs/tags/}"
+          else
+            EXPECTED="$DISPATCH_TAG"
+          fi
+          bash scripts/check-version.sh "$EXPECTED"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install --require-hashes -r requirements-dev.lock
+
+      - name: Lint with ruff
+        run: ruff check
+
+      - name: Fetch kcore (linux-x64-gnu, sha256-pinned)
+        run: python scripts/fetch_kcore.py --target linux-x64-gnu
+
+      # The fetch must not have left UNPINNED behind; rerun the gate after it.
+      - name: Version gate after the fetch
+        run: bash scripts/check-version.sh
+
+      - name: Test the source tree with pytest
+        run: PYTHONPATH=. pytest
+
+  # The sdist and the six platform wheels, each installed and tested on the platform it targets.
+  # The publish job uploads exactly these artifacts.
+  wheels:
+    name: wheels
+    needs: verify
+    uses: ./.github/workflows/wheels.yml
+
+  publish:
+    name: publish to PyPI (Trusted Publishing)
+    needs: [verify, wheels]
+    if: github.event_name == 'push'   # dispatch = dry run; never publishes
+    runs-on: ubuntu-latest
+    environment: release   # matches the PyPI trusted-publisher environment and the repo's `release` env
+    permissions:
+      id-token: write   # OIDC for PyPI Trusted Publishing
+      contents: write   # create the GitHub Release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Release body = this tag's CHANGELOG.md section, extracted BEFORE the irreversible upload so
+      # a missing entry aborts the publish instead of leaving a release without notes.
+      - name: Extract this tag's CHANGELOG section
+        run: |
+          set -euo pipefail
+          TAG_VERSION="${GITHUB_REF#refs/tags/}"
+          TAG_VERSION="${TAG_VERSION#v}"
+          awk -v ver="## [$TAG_VERSION]" '
+            index($0, ver) == 1 { inside = 1; print; next }
+            inside && /^## / { exit }
+            inside { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          if [ ! -s "$RUNNER_TEMP/release-notes.md" ]; then
+            echo "::error file=CHANGELOG.md::No '## [$TAG_VERSION]' section found; refusing to publish with empty release notes."
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/release-notes.md"
+
+      # Only the wheels.yml artifacts, the ones that were installed and tested on their platforms.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: wheel-*
+          path: dist
+          merge-multiple: true
+
+      - name: Publish to PyPI (Trusted Publishing)
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # release/v1
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v3
+        with:
+          body_path: ${{ runner.temp }}/release-notes.md

@@ -1,0 +1,14 @@
+{
+  "version": "0.5.0",
+  "url": "https://github.com/WishKnish/KnishIO-Crypto-Core/releases/download/{version}/knishio-crypto-core-{version}-{target}.tar.gz",
+  "layout": {
+    "linux-x64-gnu":    {"member": "lib/libkcore.so.0.5.0",    "name": "libkcore.so",    "wheel_tag": "manylinux_2_17_x86_64.manylinux2014_x86_64"},
+    "linux-arm64-gnu":  {"member": "lib/libkcore.so.0.5.0",    "name": "libkcore.so",    "wheel_tag": "manylinux_2_17_aarch64.manylinux2014_aarch64"},
+    "linux-x64-musl":   {"member": "lib/libkcore.so.0.5.0",    "name": "libkcore.so",    "wheel_tag": "musllinux_1_2_x86_64"},
+    "linux-arm64-musl": {"member": "lib/libkcore.so.0.5.0",    "name": "libkcore.so",    "wheel_tag": "musllinux_1_2_aarch64"},
+    "darwin-universal": {"member": "lib/libkcore.0.5.0.dylib", "name": "libkcore.dylib", "wheel_tag": "macosx_11_0_universal2"},
+    "windows-x64":      {"member": "bin/kcore.dll",            "name": "kcore.dll",      "wheel_tag": "win_amd64"}
+  },
+  "licenses": ["LICENSE", "NOTICE", "LICENSE-mlkem-native", "LICENSE-mldsa-native", "LICENSE-openssl.txt"],
+  "targets": {}
+}

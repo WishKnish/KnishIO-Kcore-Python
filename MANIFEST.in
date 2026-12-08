@@ -1,0 +1,9 @@
+include LICENSE NOTICE README.md CHANGELOG.md SECURITY.md SUPPORT.md CONTRIBUTING.md
+include requirements-build.lock requirements-dev.lock requirements-dev.txt
+include scripts/kcore-pins.json scripts/fetch_kcore.py scripts/check_wheel.py scripts/check-version.sh
+include knishio_kcore/py.typed
+graft tests
+graft examples
+graft bin
+prune knishio_kcore/_kcore
+global-exclude __pycache__ *.py[cod]

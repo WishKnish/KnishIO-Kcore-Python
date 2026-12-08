@@ -1,0 +1,27 @@
+Knish.IO Crypto Core for Python (knishio-kcore)
+Copyright (C) 2026 WishKnish Corp.
+
+This software is licensed under the GNU General Public License, version 3 or
+(at your option) any later version (GPL-3.0-or-later); see LICENSE.
+
+WishKnish Corp. is preparing a commercial licence for use in proprietary
+products.
+
+Third-party components
+----------------------
+
+The platform wheels bundle the Knish.IO Crypto Core (kcore) shared library in
+knishio_kcore/_kcore/, together with kcore's LICENSE and NOTICE and these
+licence files:
+
+mlkem-native (compiled into the bundled kcore)
+  Licence: Apache-2.0 OR ISC OR MIT; see LICENSE-mlkem-native.
+
+mldsa-native (compiled into the bundled kcore)
+  Licence: Apache-2.0 OR ISC OR MIT; see LICENSE-mldsa-native.
+
+OpenSSL 3.5.9 libcrypto (statically linked into the bundled kcore for AES-256-GCM)
+  Licence: Apache-2.0; see LICENSE-openssl.txt.
+
+cffi (installed as a dependency, not bundled)
+  Licence: MIT.
