@@ -7,7 +7,7 @@ Thank you for helping. Security problems are not reported through issues or pull
 ```bash
 python -m venv .venv && .venv/bin/pip install --require-hashes -r requirements-dev.lock
 python scripts/fetch_kcore.py --host               # sha256-pinned kcore Release package -> knishio_kcore/_kcore/
-PYTHONPATH=. .venv/bin/pytest                      # the source tree against the fetched library
+PYTHONPATH="$PWD" .venv/bin/pytest                # the source tree against the fetched library (absolute: CLI tests run in a temp dir)
 KNISHIO_KCORE_TARGET=<target> python -m build --wheel   # after fetch_kcore.py --target <target>
 python scripts/check_wheel.py dist/<wheel> <target>
 ```

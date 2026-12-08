@@ -10,5 +10,12 @@
     "windows-x64":      {"member": "bin/kcore.dll",            "name": "kcore.dll",      "wheel_tag": "win_amd64"}
   },
   "licenses": ["LICENSE", "NOTICE", "LICENSE-mlkem-native", "LICENSE-mldsa-native", "LICENSE-openssl.txt"],
-  "targets": {}
+  "targets": {
+    "linux-x64-gnu":    {"sha256": "9559a477a2a92bf5457c287243086c25b91d135ce0dc631b93a3bf5aafc7a153"},
+    "linux-arm64-gnu":  {"sha256": "0627b495031b802ea1e809b2b476efbf620c9326f749caedad20cd9560c2025b"},
+    "linux-x64-musl":   {"sha256": "5b9fe80c409d4a2c6cc3b09ade2bbf20e23086366fce84837e96ea7f5287eb50"},
+    "linux-arm64-musl": {"sha256": "7b74e6092080002dfde5b830fa9c5aa3f60dba33a94c72342555b025f654d962"},
+    "darwin-universal": {"sha256": "d16927ad2354f720c57ab49ecd226f9b2380dbabc3ad5089f0441d9d15fc521f"},
+    "windows-x64":      {"sha256": "f9b2309b5eb4d94403a72f731c5fb54fa46eacf8d92439bbd03f85cdd789e40a"}
+  }
 }

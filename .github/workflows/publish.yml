@@ -66,8 +66,9 @@ jobs:
       - name: Version gate after the fetch
         run: bash scripts/check-version.sh
 
+      # Absolute: the CLI tests run their subprocess in a temporary directory.
       - name: Test the source tree with pytest
-        run: PYTHONPATH=. pytest
+        run: PYTHONPATH="$PWD" pytest
 
   # The sdist and the six platform wheels, each installed and tested on the platform it targets.
   # The publish job uploads exactly these artifacts.
