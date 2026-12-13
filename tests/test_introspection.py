@@ -19,6 +19,8 @@ def test_versions():
     assert knishio_kcore.abi_version() == 1
 
 
+@pytest.mark.skipif(os.environ.get('KNISHIO_KCORE_TEST_FIPS') == '1',
+                    reason='covered by test_fips.py in FIPS mode')
 def test_default_build_indicators():
     assert knishio_kcore.fips_mode() == 0
     mlkem1024.generate()

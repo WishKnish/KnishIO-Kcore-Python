@@ -14,6 +14,8 @@ pip install knishio-kcore
 ## Quick start
 
 ```python
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 WishKnish Corp.
 from knishio_kcore import mldsa87, mlkem1024
 
 # Seal a message to a public key, open it with the secret key.

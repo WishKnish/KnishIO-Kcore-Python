@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 WishKnish Corp.
 """Put one kcore release package's shared library and licence files in knishio_kcore/_kcore/
 (stdlib only).
 
